@@ -1,82 +1,76 @@
 # Gmail Fetcher Template
 
-## 🚀 How to Use This as a Template
+**Start a Gmail web app with Google sign-in, an inbox and a message view already connected.**
 
-1. **Clone or use as a GitHub template:**
-   ```bash
-   git clone https://github.com/YOUR_USERNAME/gmail-template.git my-new-gmail-app
-   cd my-new-gmail-app
-   ```
-2. **Install dependencies:**
-   - Backend: `pip install -r requirements.txt`
-   - Frontend: `npm install`
-3. **Copy and edit `.env.example` to `.env`:**
-   - Fill in your Google Cloud, Pub/Sub, and Flask settings.
-4. **Set up Google Cloud:**
-   - Create OAuth credentials, Pub/Sub topic, and service account as described below.
-5. **Run tests to verify setup:**
-   - Backend: `pytest`
-   - Frontend: `npm test`
-6. **Start developing!**
-   - Backend: `python backend.py`
-   - Frontend: `npm run dev`
+React and Tailwind on the front, Flask and the Gmail API behind it. It asks Google for read-only mail access.
 
----
+> **For local development.** Before putting it online, remove the demo login written into `backend.py` and stop it listening on every network interface (`host='0.0.0.0'`).
 
-A full-stack template for building Gmail-integrated web apps with React, Tailwind, Flask, and Google APIs.
+## What you get
 
-## Features
-- Google OAuth login and demo email/password login
-- Fetch and display Gmail messages (with sender avatars, company logos, and attachments)
-- Real-time updates via Gmail push notifications (Google Pub/Sub)
-- Responsive, Gmail-like UI with React + Tailwind
-- Local email persistence (localStorage)
-- Easy to extend for custom email workflows
+- Google sign-in, with read-only Gmail and contacts access
+- Inbox with sender photos, company logos and attachments
+- Message view, cleaned with DOMPurify
+- New-mail check from the browser
+- Gmail push notification code for Google Pub/Sub
 
-## Project Structure
-```
-/ (root)
-├── backend.py           # Flask backend entry point
-├── gmail_fetcher.py     # Gmail/People API logic, notification handling
-├── .env                 # Environment variables (secrets, config)
-├── requirements.txt     # Python dependencies
-├── /src/                # React + Tailwind frontend
-│   ├── App.jsx
-│   ├── components/
-│   │   ├── EmailModal.jsx
-│   │   └── Login.jsx
-│   └── ...
-├── package.json         # Frontend dependencies
-└── README.md            # This file
+## Quick start
+
+### You need
+
+- Python 3 (the Dockerfile uses 3.11) and Node
+- A Google Cloud project with the Gmail API and People API turned on
+
+### Set up Google
+
+1. In Google Cloud, create an OAuth client of type **Web application**.
+2. Add the redirect address `http://localhost:5001/login/google/callback`.
+3. Download it as `credentials.json` into this folder. Git ignores it.
+4. Copy `.env.example` to `.env` and fill it in.
+
+### Run it
+
+```bash
+git clone https://github.com/brendan-in-tech/gmail_react_tailwindcss.git
+cd gmail_react_tailwindcss
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+npm ci
+npm start
 ```
 
-## Configuration
-- All secrets and config are in `.env` (see example in repo).
-- Update allowed CORS origins, ports, and Google settings as needed.
+`npm start` runs both parts: the page on <http://localhost:5173> and the API on port 5001.
 
-## Customization
-- Extend `gmail_fetcher.py` for more Gmail/People API features.
-- Tweak React components in `/src/` for your UI/UX needs.
-- Add endpoints to `backend.py` for new workflows.
+## API
 
-## Testing
+| Request | Does |
+|---|---|
+| `GET /login/google` | Start Google sign-in |
+| `GET /me` | The signed-in user |
+| `GET /fetch-emails` | Messages for the inbox |
+| `GET /check-new-emails` | New messages |
+| `POST /logout` | Sign out |
 
-### Backend (Python)
-- Run all backend tests:
-  ```bash
-  pytest
-  ```
-- See coverage:
-  ```bash
-  coverage run -m pytest && coverage report
-  ```
+## Make it yours
 
-### Frontend (React)
-- Run all frontend tests:
-  ```bash
-  npm test
-  ```
-- Add tests in `src/__tests__/` using [React Testing Library](https://testing-library.com/docs/react-testing-library/intro/).
+| Change | Where |
+|---|---|
+| Gmail and contacts logic | `gmail_fetcher.py` |
+| Routes and sign-in | `backend.py` |
+| Inbox and message view | `src/App.jsx`, `src/components/` |
+
+## Tests
+
+```bash
+pytest
+npm test
+```
+
+With Node 26, all 5 front-end tests fail because `localStorage` is undefined in the test setup. The Python tests were not run for this README.
+
+Want conversations grouped into threads? See [jacobs-ladder](https://github.com/brendan-in-tech/jacobs-ladder), which shares most of this code.
 
 ## License
-MIT 
+
+No `LICENSE` file yet. The previous README said MIT.
